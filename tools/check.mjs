@@ -8,4 +8,7 @@ for(const t of['m','e']){if(P[t].length!=366)die('The plan needs 366 rows');let 
  for(const[B,C,D,V,W]of P[t])for(let x=C;x<=D;x++){const n=P.len[B][x-1],a=V||1,z=W||n;if(B!=b||x!=ch||a!=v||z>n)die(`Gap in the plan at ${P.names[B]} ${x}`);v=z+1;if(v>n){v=1;if(++ch>P.len[b].length){ch=1;b++}}}
  if(b!=(t=='m'?66:39))die('The plan ends early')}
 for(const l of['en','tl']){let n=0;const BT=(k,i,t)=>{n++;if(k!=l||t.length!=P.len[i].length||t.some((x,j)=>x.length!=P.len[i][j]))die(`${l} ${P.names[i]} is incomplete`)};for(let g=0;g<6;g++)new Function('BT',rd(`public/${l}${g}.js`))(BT);if(n!=66)die(l+' needs 66 books')}
+import('node:crypto').then(({createHash:h})=>{const v=JSON.parse(rd('public/version.json'));
+if(!rd('public/sw.js').includes(`'bible-year-${v.ver}'`)||!rd('public/index.html').includes(`VER='${v.ver}'`))die('The version numbers do not match');
+for(const f in v.files)if(h('sha256').update(fs.readFileSync(new URL('public/'+f,root))).digest('hex')!=v.files[f])die(f+' changed: run node tools/version.mjs')});
 console.log('Plan and both Bibles are complete');

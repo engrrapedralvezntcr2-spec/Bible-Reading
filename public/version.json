@@ -1,0 +1,26 @@
+{
+ "ver": "1.2.0",
+ "apk": {
+  "code": 2,
+  "name": "1.2",
+  "link": "https://drive.google.com/file/d/1nN6FOOb2Y0G0uC9qiRRNkqAlAj6M3oU6/view"
+ },
+ "files": {
+  "index.html": "fd6b185f6fab09b9f7f883718a7e5b41bc2adae5f3bd4aeb950fd0eb4ce1afd7",
+  "plan.js": "f5a9f63950b36523a9d379ea3dc1f0f2930c15cd034087164dfcbff6258505f6",
+  "fonts.css": "b84e5cd2c3abb0011c27c2fa8e8d44dffa805a02adf11fc37aa42f93d082f51c",
+  "icon.png": "8c5c1b13f2e5f2f305e49a47f618f008e5d18694ca7ccc40280233680403e246",
+  "en0.js": "dbe5f1d934e6b78345c2e3757a59e0065a41e136d37ffc7397d0d2a1cd73f394",
+  "en1.js": "2983c7e46fc7e53f0dd7182b5f63b53931a6e2735c970c3034052f3b631f9471",
+  "en2.js": "0d19f3d3b8e6ec42a8388f8252ce9a3d3bbe7c5f4f55b889b54d04359adc0c51",
+  "en3.js": "ee3e4ad61b61a762844b24e33b66e22debb33ff35532499879ac69f7601b44be",
+  "en4.js": "e7ae6eb69c48c39c4666f3634e18cbda63409007d3393958fd7434ad461197d3",
+  "en5.js": "9c4da4c68a339333b4651e57a969202fcc07743cbe485820b60478bbfe6e5d6a",
+  "tl0.js": "1c256d7582d62daa63c23037346ad3e75af4e8ac0e8a3f98b56406300293beef",
+  "tl1.js": "b3df18778721df63baa02a3c8aa3ca0cd965783d982012ca5766eefa183e7a65",
+  "tl2.js": "1a0a6ac08cbc3005a0055969486d5266e41ad0d82918fc2260f33d553f04aa05",
+  "tl3.js": "ec3ab6dcff9ae7f9af7b8409e4c83116d43cdcc1772798637de0fc48c6dda5e3",
+  "tl4.js": "184ac72a10b6071b9d793b95f3fbddeedc0cc84358b2e6ae5acb880dd785253c",
+  "tl5.js": "e401c62f6edf7dd06f9b570375a05f44e4f90afe44abb05f2cf22b3e5c2ace90"
+ }
+}
