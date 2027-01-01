@@ -9,4 +9,8 @@ A morning and evening reading plan, a full Bible reader (Berean Standard Bible, 
 - The Android app updates its pages from the website by itself. A new APK is needed only when something in `android/` changes: raise `versionCode` there and in `Main.java`, then build with `tools/apk.sh`.
 - For each release, raise `VER` in `public/index.html` and `V` in `public/sw.js`, then run `node tools/version.mjs`.
 
+- Accounts use the Firebase project `bible-through-the-year` (Authentication and Firestore). The settings in `tools/fb.src.js` are public. `public/fb.js` is rebuilt with `tools/fb.sh`.
+- `firestore.rules` decides who can read what. After a change, paste it into Firebase console > Firestore > Rules and press Publish.
+- An App Owner is a document in the `owners` collection whose ID is the person's User UID. Add it only in the console.
+
 **Never put here:** `bible-year.keystore`, its password, or the Firebase key. This repository is public.

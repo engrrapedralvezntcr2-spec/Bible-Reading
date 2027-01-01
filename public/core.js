@@ -44,5 +44,6 @@ const shareText=async t=>{
 
 // Saved study data. Deleted items stay as small markers, ready for syncing later. Restoring a backup brings deleted items back.
 const ST={notes:ls.get('bty-notes')||{},hl:ls.get('bty-hl')||{}};
-const keep=()=>{const ok=ls.set('bty-notes',ST.notes)&&ls.set('bty-hl',ST.hl);if(!ok)toast('Could not save. This phone or browser has no free space for the app.');return ok};
-const mergeStudy=o=>{for(const k of['notes','hl'])for(const i in o?.[k]||{}){const x=o[k][i],y=ST[k][i];if(x&&typeof x=='object'&&(!y||y.del||y.c===''||(+x.up||0)>(+y.up||0)))ST[k][i]=x}return keep()};
+let changed=null; // account.js sends changes to the person's account
+const keep=()=>{const ok=ls.set('bty-notes',ST.notes)&&ls.set('bty-hl',ST.hl);if(!ok)toast('Could not save. This phone or browser has no free space for the app.');changed?.();return ok};
+const mergeStudy=o=>{for(const k of['notes','hl'])for(const i in o?.[k]||{}){const x=o[k][i],y=ST[k][i];if(x&&typeof x=='object'&&(!y||y.del||y.c===''||(+x.up||0)>(+y.up||0)))ST[k][i]=y&&(y.del||y.c==='')?{...x,up:Date.now()}:x}return keep()};
