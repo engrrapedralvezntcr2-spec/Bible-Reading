@@ -1,0 +1,52 @@
+# Puts Bible Through the Year on its own Firebase website. It runs only when a person presses "Run workflow".
+name: Deploy Bible app to Firebase
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: deploy-bible-year
+  cancel-in-progress: false
+env:
+  PROJECT: roland-7e8f1
+  SITE_ID: bible-year-7e8f1
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: github.ref == 'refs/heads/main'
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+      - name: Safety check
+        run: node tools/check.mjs
+      - name: Install the Firebase tool
+        run: npm install --global --ignore-scripts --no-audit --no-fund firebase-tools@16.0.1
+      - name: Deploy
+        env:
+          KEY: ${{ secrets.FIREBASE_DEPLOY_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then echo "::error::The secret FIREBASE_DEPLOY_KEY is missing. Add it in Settings > Secrets and variables > Actions."; exit 1; fi
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/key.json"
+          trap 'rm -f "$GOOGLE_APPLICATION_CREDENTIALS"' EXIT
+          (umask 077; printf '%s' "$KEY" > "$GOOGLE_APPLICATION_CREDENTIALS")
+          unset KEY
+          # The first run creates the website. Later runs find it and carry on.
+          if ! firebase hosting:sites:get "$SITE_ID" --project "$PROJECT" --non-interactive; then
+            firebase hosting:sites:create "$SITE_ID" --project "$PROJECT" --non-interactive || { echo "::error::Could not create the website. In the Firebase console open Hosting > Add another site, name it $SITE_ID, then run this again."; exit 1; }
+          fi
+          firebase deploy --only hosting --project "$PROJECT" --non-interactive
+      - name: Check the live website
+        run: |
+          for i in 1 2 3 4 5 6; do
+            if curl -fsS --max-time 30 "https://$SITE_ID.web.app/sw.js" | cmp -s - public/sw.js; then echo "The app is online: https://$SITE_ID.web.app" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
+            sleep 10
+          done
+          echo "::error::The website still shows another version."; exit 1

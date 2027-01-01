@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Bible through the year</title>
+<meta name="claude:search" content="A Bible-in-a-year reading app. It opens to today's morning New Testament and evening Old Testament reading, shows the full text in English or Tagalog, and lets a person tick off readings. It has a month-by-month plan, catch-up help and progress for all 66 books, in sunrise and night-sky colours. Also a devotional reading plan or reading tracker.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="fonts.css">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon-512.png"><meta name="theme-color" content="#24153f">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1226);--ink:light-dark(#2c1838,#f3eaf5);--soft:light-dark(#6d5a78,#b9a6c4);--line:light-dark(#e6dcea,#3c2b4b);--tint:light-dark(#f8f0f6,#281b36);--hot:light-dark(#c42350,#ff7f9c);--onhot:light-dark(#fff,#2a0d18);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 'Alegreya Sans',system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Alegreya,Georgia,serif;line-height:1.1}
+button,select,textarea{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:0;background:none;padding:0 14px;border-radius:12px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}[hidden]{display:none!important}
+.main{background:var(--hot);color:var(--onhot);font-weight:700}.quiet{background:var(--tint);font-weight:700}
+main{max-width:1000px;margin:auto;padding:var(--st) 0 calc(92px + var(--sb))}.pad{padding:22px 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+
+<style>
+.day{display:flex;align-items:center;padding:10px 6px}.day div{flex:1;text-align:center}.day h1{font-size:32px}.day button{font-size:28px;width:52px;padding:0}.day p{color:var(--soft)}
+.sky{display:grid}.half{position:relative;min-height:236px;overflow:hidden;color:#3a1328}.half.e{color:#fff}
+.half>svg{position:absolute;inset:0;width:100%;height:100%}.half>div{position:relative;padding:18px;display:flex;flex-direction:column;min-height:236px}
+.half h2{font-size:34px;margin:2px 0;max-width:62%}.half .lab{font-weight:700;font-size:18px}.half .go{display:flex;gap:10px;margin-top:auto;padding-top:14px}
+.half .go button{font-weight:700;padding:0 20px;background:#3a1328;color:#fff}.half .go button.ck{background:#fff;color:#3a1328}.half.e .go button{background:#fff;color:#2a1a4a}.half.e .go button.ck{background:#4d3a80;color:#fff}
+.half .go button.on,.half.e .go button.on{background:#c42350;color:#fff}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.wk button{padding:6px 0;display:grid;justify-items:center;gap:3px;line-height:1.15}.wk small{font-size:13px;color:var(--soft)}.wk b{font-size:19px}.wk .sel{background:var(--tint)}.wk .now b{color:var(--hot)}
+.dots{display:flex;gap:4px}.dots i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--soft)}.dots i.on{background:var(--hot);border-color:var(--hot)}
+.stat{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:20px}.stat p{flex:1 1 200px}.stat b{font-family:Alegreya,serif;font-size:22px;display:block}
+@media(min-width:680px){.sky{grid-template-columns:1fr 1fr}.half,.half>div{min-height:330px}}
+</style>
+<section id="v-today">
+<div class="day"><button id="prev" aria-label="Previous day">‹</button><div><h1 id="dt"></h1><p id="dsub"></p></div><button id="next" aria-label="Next day">›</button></div>
+<div class="sky">
+<div class="half m"><svg viewBox="0 0 400 260" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffb3a0"/><stop offset="1" stop-color="#ffe39a"/></linearGradient></defs><path fill="url(#a)" d="M0 0h400v260H0z"/><circle cx="318" cy="128" r="74" fill="#ffd1a0"/><circle cx="318" cy="128" r="48" fill="#fff6d8"/><path fill="#f59c8c" d="M0 190c50-30 90-36 140-10s80-50 130-42 80 30 130 6v116H0z"/><path fill="#e0737d" d="M0 222c70-36 120-10 180-6s110-46 220-16v60H0z"/><path fill="#b84a66" d="M0 246c90-22 190 6 260-8s100-14 140-6v28H0z"/></svg><div id="hm"></div></div>
+<div class="half e"><svg viewBox="0 0 400 260" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#24153f"/><stop offset="1" stop-color="#6a4a95"/></linearGradient></defs><path fill="url(#b)" d="M0 0h400v260H0z"/><g fill="#fff"><circle cx="222" cy="36" r="1.8"/><circle cx="262" cy="84" r="1.4"/><circle cx="380" cy="40" r="2"/><circle cx="242" cy="128" r="1.6"/><circle cx="376" cy="142" r="1.5"/><circle cx="290" cy="24" r="1.3"/><circle cx="150" cy="18" r="1.4"/><circle cx="60" cy="140" r="1.4"/></g><path fill="#f7ecff" d="M330 50a40 40 0 1 0 22 62 34 34 0 0 1-22-62z"/><path fill="#4b3276" d="M0 190c50-30 90-36 140-10s80-50 130-42 80 30 130 6v116H0z"/><path fill="#372359" d="M0 222c70-36 120-10 180-6s110-46 220-16v60H0z"/><path fill="#24153f" d="M0 246c90-22 190 6 260-8s100-14 140-6v28H0z"/></svg><div id="he"></div></div>
+</div>
+<div class="pad"><div class="wk" id="wk"></div><div class="stat" id="stat"></div></div>
+</section>
+
+<style>
+.top{padding-bottom:6px}.top h1{font-size:34px}.top p{color:var(--soft);margin-top:6px}
+.mon{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:16px 0}.mon button{padding:0;background:var(--tint);font-weight:700}.mon .sel{background:var(--ink);color:var(--bg)}
+.row{display:grid;grid-template-columns:40px 1fr 1fr;border-top:1px solid var(--line);align-items:stretch}.row>b{font:700 20px Alegreya,serif;align-self:center}.row.now>b{color:var(--hot)}
+.cell{display:flex;align-items:center;gap:4px}.cell button{padding:8px 2px;text-align:start;line-height:1.2;flex:1}.cell .box{flex:none;width:44px;display:grid;place-items:center}
+.box i{width:24px;height:24px;border-radius:7px;border:2px solid var(--soft);display:grid;place-items:center;color:var(--onhot);font:700 16px/1 sans-serif}.box.on i{background:var(--hot);border-color:var(--hot)}.box.on i::after{content:"✓"}
+.nb{white-space:nowrap}.hd{font-weight:700;color:var(--soft);border:0;padding:6px 0}
+</style>
+<section id="v-plan" class="pad" hidden><div class="top"><h1>Reading plan</h1><p id="pnote"></p></div><div class="mon" id="mon"></div><div id="rows"></div></section>
+
+<style>
+.big{display:flex;gap:28px;flex-wrap:wrap;margin:18px 0}.big b{font:700 46px/1 Alegreya,serif;display:block}.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--hot)}
+.bk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 18px;margin:12px 0 28px}.bk div{font-size:16px}.bk .bar{height:6px;margin-top:3px}.bk .full{color:var(--hot);font-weight:700}
+#v-me h2{font-size:25px;margin-top:26px}.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}textarea{width:100%;font-size:16px;min-height:80px;margin-top:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:10px}.note{color:var(--soft);margin-top:8px;max-width:65ch}
+</style>
+<section id="v-me" class="pad" hidden><div class="top"><h1>Your progress</h1></div><div class="big" id="big"></div><div class="bar" id="ybar"></div>
+<h2>New Testament</h2><div class="bk" id="nt"></div><h2>Old Testament</h2><div class="bk" id="ot"></div>
+<h2>Move or back up progress</h2><p class="note">Copy your progress code to keep it safe, or paste one from another phone. Restoring adds to what is here.</p>
+<div class="acts"><button class="quiet" id="copy">Copy code</button><button class="quiet" id="rest">Restore from code</button></div><textarea id="code" aria-label="Progress code" placeholder="Paste a progress code here" hidden></textarea><p class="note" id="cmsg" role="status"></p>
+<h2>About the text</h2><p class="note">English: Berean Standard Bible. Tagalog: Ang Biblia (1905). Both are in the public domain.</p></section>
+</main>
+
+<style>
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 10px calc(6px + var(--sb));z-index:2}nav button{flex:1;max-width:200px;min-height:52px;font-weight:700;color:var(--soft)}nav .sel{color:var(--ink);background:var(--tint)}
+#rd{position:fixed;inset:0;background:var(--bg);z-index:5;display:flex;flex-direction:column;padding-top:var(--st)}
+.rt{display:flex;align-items:center;gap:4px;padding:6px 8px;border-bottom:1px solid var(--line)}.rt h2{flex:1;font-size:20px}.rt button{padding:0 11px;font-weight:700}
+#tx{flex:1;overflow-y:auto;padding:8px 20px 30px}#tx>div{max-width:640px;margin:auto;font-family:Alegreya,Georgia,serif;font-size:var(--fs,20px);line-height:1.6}#tx h3{font-size:1.6em;margin:1em 0 .5em}#tx p{margin-bottom:.35em}#tx sup{font:700 .62em 'Alegreya Sans',sans-serif;color:var(--hot);margin-right:.35em}#tx em{color:var(--soft);font-size:.85em}
+.rb{display:flex;gap:10px;padding:10px 16px calc(10px + var(--sb));border-top:1px solid var(--line);justify-content:center}.rb button{flex:1;max-width:320px}
+</style>
+<nav><button data-v="today">Today</button><button data-v="plan">Plan</button><button data-v="me">Progress</button></nav>
+<div id="rd" role="dialog" aria-modal="true" aria-labelledby="rh" hidden><div class="rt"><button id="rx" aria-label="Close">✕</button><h2 id="rh"></h2><button id="lang"></button><button id="fm" aria-label="Smaller text">A−</button><button id="fp" aria-label="Larger text">A+</button></div><div id="tx" tabindex="0"><div id="tt"></div></div><div class="rb"><button id="rk"></button><button id="rn" class="quiet"></button></div></div>
+
+<script src="plan.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),N=PLAN.names,MN='January February March April May June July August September October November December'.split(' '),DL=[31,29,31,30,31,30,31,31,30,31,30,31];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+// A slot is a day's position in the 366-row chart; the 29 Feb row joins 28 Feb in ordinary years.
+const slot=(m,d)=>DL.slice(0,m).reduce((a,b)=>a+b,0)+d-1,leap=y=>new Date(y,1,29).getMonth()==1;
+const keys=(d,t)=>{const s=slot(d.getMonth(),d.getDate());return s==58&&!leap(d.getFullYear())?[58+t,59+t]:[s+t]};
+const R=k=>PLAN[k.slice(-1)][parseInt(k)];
+const bn=(b,one)=>b==18&&one?'Psalm':N[b],single=b=>PLAN.len[b].length==1;
+const ref=r=>{const[b,c,d,v,w]=r;return single(b)?N[b]:bn(b,c==d)+' '+c+(v?':'+v+'–'+w:d>c?'–'+d:'')};
+const refs=ks=>{const r=ks.map(R),f=r[0];return ks.length>1&&r[0][0]==r[1][0]?r[0][3]?ref(f)+', '+ref(r[1]).replace(/^.* /,''):bn(f[0])+' '+f[1]+'–'+r[1][2]:r.map(ref).join(', ')};
+const day0=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate()),add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+let today=day0(new Date()),cur=today,view='today',month=cur.getMonth(),Y=today.getFullYear(),D={},rd=null,lang=ls.get('bty-lang')||'en',fs=ls.get('bty-fs')||20,cloud=null;
+// done marks: key -> time; negative time means unticked. The newest mark wins when two devices merge.
+const load=y=>D[y]??=ls.get('bty-'+y)||{};
+const ok=(y,k)=>load(y)[k]>0,all=(y,ks)=>ks.every(k=>ok(y,k));
+const merge=(y,o)=>{const a=load(y);let ch=0;for(const k in o||{}){const v=+o[k];if(/^\d{1,3}[me]$/.test(k)&&parseInt(k)<366&&v&&Math.abs(v)>Math.abs(a[k]||0)){a[k]=v;ch=1}}if(ch)ls.set('bty-'+y,a);return ch};
+const mark=(y,ks,on)=>{const a=load(y),t=Date.now();ks.forEach(k=>a[k]=on?t:-t);ls.set('bty-'+y,a);cloud?.(y);draw()};
+const days=y=>{const o=[];for(let d=new Date(y,0,1);d.getFullYear()==y;d=add(d,1))o.push(d);return o};
+const late=()=>{const y=today.getFullYear(),o=[];for(const d of days(y)){if(d>=today)break;for(const t of'me'){const ks=keys(d,t);if(!all(y,ks))o.push([d,t,ks])}}return o};
+
+const half=(t,name)=>{const ks=keys(cur,t),on=all(cur.getFullYear(),ks);$('h'+t).innerHTML=`<span class="lab">${name}</span><h2>${refs(ks)}</h2><div class="go"><button data-read="${t}">Read</button><button class="ck ${on?'on':''}" data-tick="${t}" aria-pressed="${on}">${on?'✓ Done':'Mark done'}</button></div>`};
+const drawToday=()=>{
+ const y=cur.getFullYear(),diff=Math.round((cur-today)/864e5);
+ $('dt').textContent=MN[cur.getMonth()]+' '+cur.getDate();
+ $('dsub').textContent=cur.toLocaleDateString('en',{weekday:'long'})+', '+(diff==0?'today':diff==1?'tomorrow':diff==-1?'yesterday':y);
+ half('m','Morning');half('e','Evening');
+ const s=add(cur,-cur.getDay());
+ $('wk').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=add(s,i);return`<button data-day="${+d}" class="${+d==+cur?'sel':''} ${+d==+today?'now':''}" aria-label="${MN[d.getMonth()]} ${d.getDate()}"><small>${'Sun Mon Tue Wed Thu Fri Sat'.split(' ')[i]}</small><b>${d.getDate()}</b><span class="dots">${['m','e'].map(t=>`<i class="${all(d.getFullYear(),keys(d,t))?'on':''}"></i>`).join('')}</span></button>`}).join('');
+ const L=late(),f=L[0];
+ $('stat').innerHTML=(f?`<p><b>${L.length} reading${L.length>1?'s':''} to catch up</b>Next: ${refs(f[2])}, from ${MN[f[0].getMonth()]} ${f[0].getDate()}</p><button class="main" data-catch>Catch up</button><button class="quiet" data-skip>I've read these already</button>`:`<p><b>You're on track</b>${all(today.getFullYear(),[...keys(today,'m'),...keys(today,'e')])?"Today's readings are finished.":'No missed readings.'}</p>`)+(diff?'<button class="quiet" data-now>Back to today</button>':'');
+};
+const cell=(d,t)=>{const ks=keys(d,t),on=all(d.getFullYear(),ks);return`<div class="cell"><button class="box ${on?'on':''}" data-pt="${+d}${t}" aria-pressed="${on}" aria-label="${refs(ks)} done"><i></i></button><button data-pr="${+d}${t}">${refs(ks).replace(/\d[^ ,]*$|\d+:[^ ,]+/g,'<span class="nb">$&</span>')}</button></div>`};
+const drawPlan=()=>{
+ $('pnote').textContent=month<6?'From your printed chart. Tap a reading to open it.':'Your chart ends in June. This half continues it in the same order to Revelation and Malachi.';
+ $('mon').innerHTML=MN.map((m,i)=>`<button data-m="${i}" class="${i==month?'sel':''}">${m.slice(0,3)}</button>`).join('');
+ $('rows').innerHTML='<div class="row hd"><span></span><span>Morning</span><span>Evening</span></div>'+days(Y).filter(d=>d.getMonth()==month).map(d=>`<div class="row ${+d==+today?'now':''}"><b>${d.getDate()}</b>${cell(d,'m')}${cell(d,'e')}</div>`).join('');
+};
+const drawMe=()=>{
+ const y=today.getFullYear(),got={},tot=732;let n=0;
+ for(const t of'me')PLAN[t].forEach((r,i)=>{if(!ok(y,i+t))return;n++;const[b,c,d,v,w]=r;let q=0;if(v)q=w-v+1;else for(let x=c;x<=d;x++)q+=PLAN.len[b][x-1];got[b]=(got[b]||0)+q});
+ let st=0,d=today;const full=x=>all(x.getFullYear(),[...keys(x,'m'),...keys(x,'e')]);if(!full(d))d=add(d,-1);while(full(d)&&st<4000){st++;d=add(d,-1)}
+ const pc=Math.floor(n/tot*100);
+ $('big').innerHTML=`<span><b>${pc}%</b>of the Bible in ${y}</span><span><b>${st}</b>day${st==1?'':'s'} complete in a row</span><span><b>${n}</b>of ${tot} readings</span>`;
+ $('ybar').innerHTML=`<i style="width:${n/tot*100}%"></i>`;
+ const bk=(a,b)=>N.slice(a,b).map((x,i)=>{const T=PLAN.len[a+i].reduce((p,q)=>p+q,0),p=(got[a+i]||0)/T*100;return`<div class="${p>=100?'full':''}">${x}${p>=100?' ✓':''}<div class="bar"><i style="width:${p}%"></i></div></div>`}).join('');
+ $('ot').innerHTML=bk(0,39);$('nt').innerHTML=bk(39,66);
+};
+const draw=()=>{for(const v of['today','plan','me'])$('v-'+v).hidden=v!=view;document.querySelectorAll('nav button').forEach(b=>{b.classList.toggle('sel',b.dataset.v==view);b.setAttribute('aria-current',b.dataset.v==view?'page':'false')});({today:drawToday,plan:drawPlan,me:drawMe})[view]();if(rd)foot()};
+
+const TX={en:[],tl:[]},wait={};window.BT=(l,i,c)=>TX[l][i]=c;
+const need=(l,b)=>{const f=l+Math.floor(b/11);return wait[f]??=new Promise((y,n)=>{const s=document.createElement('script');s.src=f+'.js';s.onload=y;s.onerror=()=>{delete wait[f];n()};document.head.append(s)})};
+const foot=()=>{const y=rd.d.getFullYear(),on=all(y,rd.ks);$('rk').textContent=on?'✓ Done':'Mark as read';$('rk').className=on?'quiet':'main';$('rn').textContent=rd.t=='m'?'Evening reading':'Next morning'};
+const show=async()=>{
+ const me=rd,l=lang;$('rh').textContent=refs(rd.ks);$('lang').textContent=l=='en'?'Tagalog':'English';$('tx').style.setProperty('--fs',fs+'px');foot();
+ const rs=rd.ks.map(R);$('tt').textContent='Opening…';
+ try{await Promise.all(rs.map(r=>need(l,r[0])))}catch{if(me==rd)$('tt').textContent='The text could not load. Close this and try again.';return}
+ if(me!=rd||l!=lang)return;
+ $('tt').lang=l;$('tt').innerHTML=rs.map(([b,c,d,v,w])=>{let h='';for(let x=c;x<=d;x++){h+=`<h3>${single(b)?N[b]:bn(b,1)+' '+x}</h3>`;TX[l][b][x-1].forEach((s,i)=>{if(!v||i+1>=v&&i+1<=w)h+=`<p><sup>${i+1}</sup>${s?esc(s):'<em>This verse is left out in this translation.</em>'}</p>`})}return h}).join('');
+};
+const open=(d,t)=>{rd={d,t,ks:keys(d,t)};$('rd').hidden=false;$('tx').scrollTop=0;show();$('tx').focus({preventScroll:true})};
+const close=()=>{rd=null;$('rd').hidden=true;draw()};
+window.goBack=()=>{if(rd){close();return true}if(view!='today'){view='today';draw();return true}return false};
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.dataset,y=cur.getFullYear();
+ if(q.v){view=q.v;if(view=='today')cur=today;if(view=='plan'){Y=today.getFullYear();month=cur.getMonth()}draw();scrollTo(0,0)}
+ else if(q.read)open(cur,q.read);
+ else if(q.tick){const k=keys(cur,q.tick);mark(y,k,!all(y,k))}
+ else if(q.day){cur=new Date(+q.day);draw()}
+ else if('now'in q){cur=today;draw()}
+ else if('catch'in q){const f=late()[0];cur=f[0];draw();open(f[0],f[1])}
+ else if('skip'in q)mark(today.getFullYear(),late().flatMap(x=>x[2]),true);
+ else if(q.m){month=+q.m;draw()}
+ else if(q.pt){const d=new Date(parseInt(q.pt)),k=keys(d,q.pt.slice(-1));mark(Y,k,!all(Y,k))}
+ else if(q.pr)open(new Date(parseInt(q.pr)),q.pr.slice(-1));
+});
+$('prev').onclick=()=>{cur=add(cur,-1);draw()};$('next').onclick=()=>{cur=add(cur,1);draw()};
+$('rx').onclick=close;$('lang').onclick=()=>{lang=lang=='en'?'tl':'en';ls.set('bty-lang',lang);show()};
+const size=n=>{fs=Math.min(34,Math.max(16,fs+n));ls.set('bty-fs',fs);$('tx').style.setProperty('--fs',fs+'px')};$('fm').onclick=()=>size(-2);$('fp').onclick=()=>size(2);
+$('rk').onclick=()=>{const y=rd.d.getFullYear();mark(y,rd.ks,!all(y,rd.ks))};
+$('rn').onclick=()=>{const d=rd.t=='m'?rd.d:add(rd.d,1);cur=d;open(d,rd.t=='m'?'e':'m')};
+addEventListener('keydown',e=>{if(e.key=='Escape'&&rd)close()});
+$('copy').onclick=async()=>{const y=today.getFullYear(),c=JSON.stringify({y,done:load(y)});try{if(window.AndroidClip)AndroidClip.copy(c);else await navigator.clipboard.writeText(c);$('cmsg').textContent='Copied. Paste it into a note or message to keep it.'}catch{$('code').hidden=false;$('code').value=c;$('code').select();$('cmsg').textContent='Select the code above and copy it.'}};
+$('rest').onclick=()=>{const c=$('code');if(c.hidden||!c.value.trim()){c.hidden=false;c.focus();$('cmsg').textContent='Paste your code, then tap Restore again.';return}try{const o=JSON.parse(c.value);if(!(o.y>2000&&o.y<3000)||!o.done)throw 0;merge(o.y,o.done);cloud?.(o.y);draw();c.value='';c.hidden=true;$('cmsg').textContent='Progress restored.'}catch{$('cmsg').textContent='That is not a complete progress code.'}};
+const roll=()=>{const n=day0(new Date());if(+n!=+today){if(+cur==+today)cur=n;today=n;draw()}};addEventListener('focus',roll);document.addEventListener('visibilitychange',roll);setInterval(roll,6e4);
+draw();
+
+// On claude.ai, progress also saves to the reader's own private store, so it follows them between devices.
+(async()=>{const c=window.claude;if(!c?.use)return;const[db,user]=await Promise.all([c.use('db'),c.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;
+ const y=today.getFullYear(),doc=db.doc(`data/users/${id}/y${y}`);let live=false,busy=false,again=false;
+ const push=async()=>{if(!live)return;if(busy){again=true;return}busy=true;try{await doc.set({done:{...load(y)}})}catch(e){console.warn(e)}busy=false;if(again){again=false;push()}};
+ cloud=x=>{if(x==y)push()};
+ doc.onSnapshot(s=>{const r=s.exists&&s.data().done||{};if(merge(y,r))draw();if(s.metadata?.fromCache)return;live=true;const a=load(y);if(Object.keys(a).some(k=>a[k]!==r[k]))push()},e=>console.warn(e));
+})().catch(e=>console.warn(e));
+}
+</script><script>if('serviceWorker'in navigator&&location.protocol=='https:'||location.hostname=='localhost')navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>

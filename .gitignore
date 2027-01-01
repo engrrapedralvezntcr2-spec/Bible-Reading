@@ -1,0 +1,6 @@
+*.jks
+*.keystore
+*.apk
+*key*.json
+node_modules/
+.firebase/
