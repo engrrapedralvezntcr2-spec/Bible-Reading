@@ -13,4 +13,7 @@ A morning and evening reading plan, a full Bible reader (Berean Standard Bible, 
 - `firestore.rules` decides who can read what. After a change, paste it into Firebase console > Firestore > Rules and press Publish.
 - An App Owner is a document in the `owners` collection whose ID is the person's User UID. Add it only in the console.
 
+- Push to the `test` branch to try the Android app on an emulated phone (Actions > Test the Android app). It never touches the live website.
+- `public/.well-known/assetlinks.json` lets invite links open in the Android app. It holds the public fingerprint of the signing key.
+
 **Never put here:** `bible-year.keystore`, its password, or the Firebase key. This repository is public.
