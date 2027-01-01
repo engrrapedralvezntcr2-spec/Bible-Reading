@@ -79,11 +79,14 @@ $('pb').onclick=()=>vo&&playFrom(Math.max(0,vo.i-1));$('pf').onclick=()=>vo&&pla
 // Verse pictures, drawn on the phone.
 const SKY=[['Sunrise','#ffb3a0','#ffe39a','#3a1328'],['Night','#24153f','#6a4a95','#ffffff'],['Sea','#0b4f6c','#7fd1c7','#ffffff'],['Rose','#c42350','#ff9f93','#ffffff']];
 // The person's own theme comes first when they have chosen one
-const skies=()=>{if(th.k=='sunrise')return SKY;const{S}=vars(...parts(th));return[['My theme',S.m1,S.m2,S.mi,S.m5],...SKY]};
+const skies=()=>{if(th.k=='sunrise')return SKY;const{S}=vars(...parts(th));const a=[['My theme',S.m1,S.m2,S.mi,S.m5]];return SC[th.k]?[[SC[th.k][0]+', day',S.m1,S.m2,S.mi,S.m5,'m'],[SC[th.k][0]+', night',S.e1,S.e2,'#ffffff',S.e6,'e'],...SKY]:[...a,...SKY]};
+// Draws a scene into an image once, then the picture is drawn again with it
+const SI={};const sceneImg=t=>{const k=th.k+t;if(SI[k])return SI[k].ok?SI[k].i:null;const i=new Image(),o=SI[k]={i,ok:false};i.onload=()=>{o.ok=true;if($('cv'))drawPic()};i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(scene(th.k,t,'140 0 260 260','p').replace('<svg ','<svg width="1080" height="1080" '));return null};
 let pic=null;
 const drawPic=()=>{const cv=$('cv');if(!cv)return;const x=cv.getContext('2d'),S=1080,[,a,b,ink]=skies()[pic.s];cv.width=cv.height=S;let g=x.createLinearGradient(0,0,0,S);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,S,S);
- x.globalAlpha=.22;x.fillStyle='#fff';x.beginPath();x.arc(840,250,170,0,7);x.fill();x.globalAlpha=.2;const sk=skies()[pic.s];if(sk[4])x.globalAlpha=.55;x.fillStyle=sk[4]||(sk[0]=='Sunrise'?'#c42350':'#0d0620');
- for(const[h,d]of[[820,70],[910,-50]]){x.beginPath();x.moveTo(0,h);x.bezierCurveTo(300,h-120-d,520,h+90,S,h-60+d);x.lineTo(S,S);x.lineTo(0,S);x.fill()}x.globalAlpha=1;
+ const bgi=skies()[pic.s][5]&&sceneImg(skies()[pic.s][5]);if(bgi){x.drawImage(bgi,0,0,S,S);const v=x.createLinearGradient(0,0,0,S),w=skies()[pic.s][5]=='m'?'255,255,255':'4,8,26';v.addColorStop(0,`rgba(${w},.5)`);v.addColorStop(.6,`rgba(${w},.5)`);v.addColorStop(1,`rgba(${w},.25)`);x.fillStyle=v;x.fillRect(0,0,S,S)}
+ if(!bgi){x.globalAlpha=.22;x.fillStyle='#fff';x.beginPath();x.arc(840,250,170,0,7);x.fill();x.globalAlpha=.2;const sk=skies()[pic.s];if(sk[4])x.globalAlpha=.55;x.fillStyle=sk[4]||(sk[0]=='Sunrise'?'#c42350':'#0d0620');
+ for(const[h,d]of[[820,70],[910,-50]]){x.beginPath();x.moveTo(0,h);x.bezierCurveTo(300,h-120-d,520,h+90,S,h-60+d);x.lineTo(S,S);x.lineTo(0,S);x.fill()}}x.globalAlpha=1;
  x.fillStyle=ink;x.textBaseline='top';let z=78,L;const words=('“'+pic.t+'”').split(' ');
  for(;z>24;z-=2){x.font=`700 ${z}px Alegreya, Georgia, serif`;L=[''];for(const w of words){const t=L[L.length-1]+(L[L.length-1]?' ':'')+w;if(x.measureText(t).width>S-200)L.push(w);else L[L.length-1]=t}if(L.length*z*1.25<620)break}
  const y=Math.max(120,(S-140-L.length*z*1.25)/2);L.forEach((l,i)=>x.fillText(l,100,y+i*z*1.25));x.font="700 40px 'Alegreya Sans', sans-serif";x.fillText(pic.r,100,S-130);
