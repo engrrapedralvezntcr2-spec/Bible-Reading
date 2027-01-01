@@ -9,6 +9,7 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1b1226);--ink:light-dark(#2c1838,#f3eaf5);--soft:light-dark(#6d5a78,#b9a6c4);--line:light-dark(#e6dcea,#3c2b4b);--tint:light-dark(#f8f0f6,#281b36);--hot:light-dark(#c42350,#ff7f9c);--onhot:light-dark(#fff,#2a0d18);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@supports not (color:light-dark(#fff,#000)){:root{--bg:#fff;--ink:#2c1838;--soft:#6d5a78;--line:#e6dcea;--tint:#f8f0f6;--hot:#c42350;--onhot:#fff;}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1b1226;--ink:#f3eaf5;--soft:#b9a6c4;--line:#3c2b4b;--tint:#281b36;--hot:#ff7f9c;--onhot:#2a0d18;}}:root[data-theme=dark],:root[data-paper=dark]{--bg:#1b1226;--ink:#f3eaf5;--soft:#b9a6c4;--line:#3c2b4b;--tint:#281b36;--hot:#ff7f9c;--onhot:#2a0d18;}:root[data-paper=light]{--bg:#fff;--ink:#2c1838;--soft:#6d5a78;--line:#e6dcea;--tint:#f8f0f6;--hot:#c42350;--onhot:#fff;}}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 'Alegreya Sans',system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -63,7 +64,7 @@ main{max-width:1000px;margin:auto;padding:var(--st) 0 calc(92px + var(--sb))}.pa
 .bk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 18px;margin:12px 0 28px}.bk div{font-size:16px}.bk .bar{height:6px;margin-top:3px}.bk .full{color:var(--hot);font-weight:700}
 #v-me h2{font-size:25px;margin-top:26px}.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}textarea{width:100%;font-size:16px;min-height:80px;margin-top:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:10px}.note{color:var(--soft);margin-top:8px;max-width:65ch}
 </style>
-<section id="v-me" class="pad" hidden><div class="top"><h1>Your progress</h1></div><div id="acc" hidden></div><div class="big" id="big"></div><div class="bar" id="ybar"></div>
+<section id="v-me" class="pad" hidden><div class="top"><h1>Your progress</h1></div><div id="acc" hidden></div><div id="rem" hidden></div><div class="big" id="big"></div><div class="bar" id="ybar"></div>
 <h2>New Testament</h2><div class="bk" id="bnt"></div><h2>Old Testament</h2><div class="bk" id="ot"></div>
 <h2>Move or back up progress</h2><p class="note">Copy a code that holds your check marks, notes and highlights, or paste one from another phone. Restoring adds to what is here.</p>
 <div class="acts"><button class="quiet" id="copy">Copy code</button><button class="quiet" id="rest">Restore from code</button></div><textarea id="code" aria-label="Progress code" placeholder="Paste a progress code here" hidden></textarea><p class="note" id="cmsg" role="status"></p>
@@ -103,7 +104,7 @@ let today=day0(new Date()),cur=today,view='today',month=cur.getMonth(),Y=today.g
 const load=y=>D[y]??=ls.get('bty-'+y)||{};
 const ok=(y,k)=>load(y)[k]>0,all=(y,ks)=>ks.every(k=>ok(y,k));
 const merge=(y,o)=>{const a=load(y);let ch=0;for(const k in o||{}){const v=+o[k];if(/^\d{1,3}[me]$/.test(k)&&parseInt(k)<366&&v&&Math.abs(v)>Math.abs(a[k]||0)){a[k]=v;ch=1}}if(ch)ls.set('bty-'+y,a);return ch};
-const mark=(y,ks,on)=>{const a=load(y),t=Date.now();ks.forEach(k=>a[k]=on?t:-t);ls.set('bty-'+y,a);cloud?.(y);draw()};
+let mark=(y,ks,on)=>{const a=load(y),t=Date.now();ks.forEach(k=>a[k]=on?t:-t);ls.set('bty-'+y,a);cloud?.(y);draw()};
 const days=y=>{const o=[];for(let d=new Date(y,0,1);d.getFullYear()==y;d=add(d,1))o.push(d);return o};
 const late=()=>{const y=today.getFullYear(),o=[];for(const d of days(y)){if(d>=today)break;for(const t of'me'){const ks=keys(d,t);if(!all(y,ks))o.push([d,t,ks])}}return o};
 
@@ -134,7 +135,7 @@ const drawMe=()=>{
  const bk=(a,b)=>N.slice(a,b).map((x,i)=>{const T=PLAN.len[a+i].reduce((p,q)=>p+q,0),p=(got[a+i]||0)/T*100;return`<div class="${p>=100?'full':''}">${x}${p>=100?' ✓':''}<div class="bar"><i style="width:${p}%"></i></div></div>`}).join('');
  $('ot').innerHTML=bk(0,39);$("bnt").innerHTML=bk(39,66);
 };
-const draw=()=>{for(const v of['today','bible','notes','community','plan','me'])$('v-'+v).hidden=v!=view;document.querySelectorAll('nav button').forEach(b=>{b.classList.toggle('sel',b.dataset.v==view);b.setAttribute('aria-current',b.dataset.v==view?'page':'false')});({today:()=>{drawToday();votd()},bible:drawBible,notes:drawNotes,community:()=>home(),plan:drawPlan,me:()=>{drawMe();drawAcc()}})[view]();if(rd)foot()};
+const draw=()=>{for(const v of['today','bible','notes','community','plan','me'])$('v-'+v).hidden=v!=view;document.querySelectorAll('nav button').forEach(b=>{b.classList.toggle('sel',b.dataset.v==view);b.setAttribute('aria-current',b.dataset.v==view?'page':'false')});({today:()=>{drawToday();votd()},bible:drawBible,notes:drawNotes,community:()=>home(),plan:drawPlan,me:()=>{drawMe();drawAcc();drawRem()}})[view]();if(rd)foot()};
 </script>
 <script src="reader.js"></script>
 <script src="notes.js"></script>
@@ -185,10 +186,11 @@ draw();
 })().catch(e=>console.warn(e));
 </script><script src="account.js"></script>
 <script src="community.js"></script>
+<script src="native.js"></script>
 <script>
 // Notices at the top of Today: a new version, the Android app, or how to install. Hidden on claude.ai.
 {
-const $=i=>document.getElementById(i),VER='2.2.0',B=window.BibleApp,num=v=>String(v).split('.').map(Number),newer=(a,b)=>{const x=num(a),y=num(b);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0}return false};
+const $=i=>document.getElementById(i),VER='2.3.0',B=window.BibleApp,num=v=>String(v).split('.').map(Number),newer=(a,b)=>{const x=num(a),y=num(b);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0}return false};
 const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1,droid=/Android/.test(ua),chat=/FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\//.test(ua);
 const site=/\.web\.app$|\.firebaseapp\.com$|^localhost$/.test(location.hostname)&&self==top,app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 const K='bty-installed',got=()=>{try{return localStorage.getItem(K)}catch{return null}},put=v=>{try{v?localStorage.setItem(K,1):localStorage.removeItem(K)}catch{}};
@@ -197,6 +199,7 @@ $('ver').textContent='Version '+VER+(B?', Android app build '+B.version():site?'
 const now=()=>{
  const a=info?.apk||{},link=/^https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/view$/.test(a.link)?a.link:'',fresh=B?B.ready():info&&newer(info.ver,VER)?info.ver:'';
  if(fresh&&!later.ver)return{k:'ver',t:'Version '+fresh+' is ready',p:'It takes a few seconds and your check marks stay.',b:'Update now'};
+ if(B&&!(link&&a.code>B.version())&&B.settings&&!later.rem&&!ls.get('bty-rem'))return{k:'rem',t:'Want a daily reminder?',p:'The app can remind you about your morning and evening reading.',b:'Set reminders'};
  if(B)return link&&a.code>B.version()&&!later.apk?{k:'apk',t:'Please update the Android app',p:'Download the new one, open the file, then tap Update. Do not uninstall the old app, so your check marks stay.',b:'Download',link}:null;
  if(app||later.get)return null;
  if(droid&&link)return{k:'get',t:'Get the Android app',p:'It opens from your home screen, updates itself and works without internet. Download it, open the file, then tap Install.',b:'Download',link};
@@ -209,8 +212,8 @@ const draw=()=>{cur=site?now():null;$('note').hidden=!cur;if(!cur)return;$('nt')
 const check=async()=>{if(!site||Date.now()-at<12e4)return;at=Date.now();try{const r=await fetch('version.json?t='+at,{cache:'no-store'});if(r.ok)info=await r.json()}catch{}draw()};
 const update=async()=>{$('ngo').disabled=true;$('np').textContent='Updating…';if(B){B.apply();return}
  try{const r=await navigator.serviceWorker.getRegistration();if(r){const w=new Promise(y=>navigator.serviceWorker.addEventListener('controllerchange',y,{once:true}));await r.update();if(r.installing||r.waiting)await Promise.race([w,new Promise(y=>setTimeout(y,3e4))])}}catch{}location.reload()};
-$('ngo').onclick=async()=>{if(cur?.k=='ver')update();else if(ask){const e=ask;ask=null;e.prompt();await e.userChoice;draw()}};
-$('nno').onclick=()=>{if(cur)later[cur.k]=1;draw()};
+$('ngo').onclick=async()=>{if(cur?.k=='ver')update();else if(cur?.k=='rem'){remSheet();later.rem=1;draw()}else if(ask){const e=ask;ask=null;e.prompt();await e.userChoice;draw()}};
+$('nno').onclick=()=>{if(cur){later[cur.k]=1;if(cur.k=='rem')ls.set('bty-rem',1)}draw()};
 addEventListener('beforeinstallprompt',e=>{if(!site)return;e.preventDefault();ask=e;put(0);draw()});addEventListener('appinstalled',()=>{put(1);ask=null;later.get=1;draw()});
 addEventListener('bible-update',draw);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});setInterval(check,6e5);
 draw();check();

@@ -9,6 +9,8 @@ const D=p=>doc(db,p),C=p=>collection(db,p),user=u=>u&&{uid:u.uid,name:u.displayN
 window.FB={
  onUser:cb=>onAuthStateChanged(auth,u=>cb(user(u))),
  me:()=>user(auth.currentUser),
+ // For the Android app's own check of groups in the background
+ token:()=>auth.currentUser?.refreshToken,
  async signUp(name,email,pw){const r=await createUserWithEmailAndPassword(auth,email,pw);await updateProfile(r.user,{displayName:name});sendEmailVerification(r.user).catch(()=>{});return user(r.user)},
  logIn:async(email,pw)=>user((await signInWithEmailAndPassword(auth,email,pw)).user),
  logOut:()=>signOut(auth),

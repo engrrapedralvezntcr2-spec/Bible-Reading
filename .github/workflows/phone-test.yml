@@ -1,0 +1,46 @@
+# Tests the Android app on an emulated phone. Runs only for the "test" branch, uses no secrets and publishes nothing.
+name: Test the Android app
+on:
+  push:
+    branches: [test]
+permissions:
+  contents: read
+concurrency:
+  group: phone-test
+  cancel-in-progress: true
+jobs:
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 34, target: google_apis }
+          - { api: 28, target: google_apis }
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+      - name: Build a test copy
+        run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq aapt apksigner zipalign dalvik-exchange libandroid-23-java imagemagick >/dev/null
+          keytool -genkeypair -keystore /tmp/t.jks -storepass testtest -alias t -keyalg RSA -validity 30 -dname CN=test
+          sed -i 's/<application /<application android:debuggable="true" /' android/AndroidManifest.xml
+          KEY=/tmp/t.jks PASS=testtest tools/apk.sh /tmp/app.apk
+          cd tools/phone && npm init -y >/dev/null && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm i --silent playwright@1.49.1
+      - name: Turn on the fast emulator
+        run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Test on the phone
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          profile: pixel_4
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: adb install /tmp/app.apk && cd tools/phone && node test.mjs

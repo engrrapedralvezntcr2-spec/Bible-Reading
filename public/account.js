@@ -36,7 +36,7 @@ const begin=async u=>{
  if(own!=u.uid){const k='bty-stash-'+u.uid,o=ls.get(k);if(o){newest(ST.notes,o.notes);newest(ST.hl,o.hl);merge(o.y,o.done);ls.set('bty-sy',{n:o.sy?.n||{}});try{localStorage.removeItem(k)}catch{}}else ls.set('bty-sy',{n:{}});ls.set('bty-own',u.uid);keep()}
  AC.u=u;AC.got={};AC.owner=false;say('Checking your account…');draw();
  setTimeout(()=>{if(AC.u==u)listen(u)});const p='users/'+u.uid;try{const d=await FB.get(p),n=(u.name||u.email.split('@')[0]).slice(0,60);if(AC.u!=u)return;if(!d)await FB.put(p,{name:n},['joined','seen']);else if(!d.seen||Date.now()-d.seen.toMillis()>864e5||d.name!=n)await FB.put(p,{name:n},['seen'],true);AC.owner=!!await FB.get('owners/'+u.uid)}catch(e){bad(e)}if(AC.u==u)shown()};
-const end=()=>{gEnd();AC.off.forEach(f=>f());AC.off=[];AC.u=null;AC.owner=false;AC.ann=null;AC.got={};pushing=false;clearTimeout(pt);drawAnn()};
+const end=()=>{gEnd();if(AP){tg='';AP.groups('')}AC.off.forEach(f=>f());AC.off=[];AC.u=null;AC.owner=false;AC.ann=null;AC.got={};pushing=false;clearTimeout(pt);drawAnn()};
 let started=null;
 const start=()=>started??=fbReady().then(()=>{FB.onUser(u=>{if(u&&AC.u?.uid==u.uid){AC.u.ok=u.ok;return}if(AC.u)end();if(u&&!AC.hold)begin(u);else draw()})}).catch(e=>{started=null;throw e});
 changed=later;cloud??=()=>{later();shareDay()};

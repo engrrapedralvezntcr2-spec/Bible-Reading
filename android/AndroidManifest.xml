@@ -1,8 +1,17 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="ph.pedralvez.biblethroughtheyear" android:versionCode="3" android:versionName="2.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="ph.pedralvez.biblethroughtheyear" android:versionCode="4" android:versionName="3.0">
 <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
 <uses-permission android:name="android.permission.INTERNET"/>
+<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+<uses-permission android:name="android.permission.RECORD_AUDIO"/>
+<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+<uses-feature android:name="android.hardware.microphone" android:required="false"/>
 <queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>
-<application android:label="Bible Through the Year" android:icon="@drawable/icon" android:theme="@style/T" android:allowBackup="true">
-<activity android:name=".Main" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize|uiMode">
-<intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
+<application android:label="Bible Through the Year" android:icon="@mipmap/icon" android:theme="@style/T" android:allowBackup="true">
+<activity android:name=".Main" android:label="Bible Year" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize|uiMode">
+<intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+<intent-filter android:autoVerify="true"><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="https" android:host="bible-year-7e8f1.web.app" android:path="/"/></intent-filter></activity>
+<receiver android:name=".Alarm" android:exported="false"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/><action android:name="android.intent.action.TIME_SET"/><action android:name="android.intent.action.TIMEZONE_CHANGED"/></intent-filter></receiver>
+<receiver android:name=".Widget" android:label="Today's Bible readings" android:exported="false"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget"/></receiver>
+<service android:name=".Watch" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false"/>
 <provider android:name=".Share" android:authorities="ph.pedralvez.biblethroughtheyear.share" android:exported="false" android:grantUriPermissions="true"/></application></manifest>

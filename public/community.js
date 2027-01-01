@@ -6,12 +6,13 @@ const kidVerse=()=>{const w=Math.floor((Date.UTC(today.getFullYear(),today.getMo
 const ms=t=>t?.toMillis?.()||Date.now(),ago=t=>{const m=Math.round((Date.now()-ms(t))/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':m<10080?Math.round(m/1440)+' d ago':new Date(ms(t)).toLocaleDateString('en',{month:'short',day:'numeric'})};
 const gp=(g,x='')=>'groups/'+g+x,uid=()=>AC.u?.uid,myRole=()=>GR.open?.mem.find(m=>m.id==uid())?.role||'member',lead=()=>myRole()!='member';
 const readToday=()=>['m','e'].some(t=>all(YR(),keys(today,t)));
-const stamp=g=>FB.set(gp(g),{act:'now'}).catch(()=>{});
+// A person's own post should not show to them as new
+const stamp=g=>{const was=isNew(g);return FB.set(gp(g),{act:'now'}).then(()=>{if(!was)setTimeout(()=>saw(g),1500)}).catch(()=>{})};
 
 // Shares only "read today", once per group per day.
 const shareDay=()=>{if(!AC.u||!GR.mine||GR.blocked)return;const d=iso(today),on=readToday();if(GR.d&&GR.d!=d){GR.home.forEach(h=>h.f.forEach(f=>f()));GR.home=[];GR.mine.forEach(watchHome)}const s=ls.get('bty-gd')||{};for(const g of GR.mine){const k=uid()+g.id;if((s[k]==d)==on)continue;const was=s[k];if(!on&&was!=d)continue;s[k]=on?d:'';FB.put(gp(g.id,'/days/'+d),{r:{[uid()]:on}},[],true).catch(e=>{console.warn(e);const t=ls.get('bty-gd')||{};t[k]=was||'';ls.set('bty-gd',t)})}ls.set('bty-gd',s)};
 const seenG=()=>ls.get('bty-gs')||{},isNew=g=>{const i=GR.info[g];return i&&ms(i.act)>(seenG()[uid()+g]||0)+1000},saw=g=>{const s=seenG();s[uid()+g]=Math.max(Date.now(),ms(GR.info[g]?.act));ls.set('bty-gs',s);dot()};
-const dot=()=>$('gdot').hidden=!(GR.mine||[]).some(g=>isNew(g.id));
+const dot=()=>{$('gdot').hidden=!(GR.mine||[]).some(g=>isNew(g.id));tellGroups()};
 const gone=g=>{FB.del('users/'+uid()+'/groups/'+g).catch(()=>{});delete GR.info[g];if(GR.open?.id==g){closeG();toast('You are no longer in that group.')}};
 
 // Keeps one group's card, today's readers and "New" label up to date.
@@ -21,7 +22,7 @@ const gBegin=u=>{GR.blocked=false;FB.get('blocked/'+u.uid).then(d=>{GR.blocked=!
  AC.off.push(FB.watchList('users/'+u.uid+'/groups',null,50,L=>{const had=new Set((GR.mine||[]).map(g=>g.id));GR.mine=L.sort((a,b)=>a.name.localeCompare(b.name));const now=new Set(L.map(g=>g.id));
   GR.home=GR.home.filter(h=>now.has(h.g)||(h.f.forEach(f=>f()),false));
   for(const g of L)if(!had.has(g.id)||!GR.home.some(h=>h.g==g.id))watchHome(g);
-  shareDay();home();dot();const c=ls.get('bty-join');if(c){ls.set('bty-join',null);joinSheet(c)}},bad))};
+  shareDay();home();dot();if(GR.want){const w=GR.want;GR.want=null;if(L.some(g=>g.id==w))openG(w)}const c=ls.get('bty-join');if(c){ls.set('bty-join',null);joinSheet(c)}},bad))};
 const gEnd=()=>{GR.home.forEach(h=>h.f.forEach(f=>f()));Object.assign(GR,{mine:null,info:{},today:{},home:[],n:{},blocked:false});if(GR.open)closeG();$('gdot').hidden=true};
 const bar2=(n,t,w)=>`<div class="bar" role="progressbar" aria-label="Read today" aria-valuemin="0" aria-valuemax="${t}" aria-valuenow="${n}"><i style="width:${t?Math.min(100,n/t*100):0}%"></i></div><small>${n} of ${t} read today${w||''}</small>`;
 const home=()=>{if(view!='community')return;const e=$('gls');

@@ -2,7 +2,8 @@
   "hosting": {
     "site": "bible-year-7e8f1",
     "public": "public",
-    "ignore": ["**/.*"],
+    "ignore": ["**/.DS_Store"],
+    "appAssociation": "NONE",
     "headers": [
       { "source": "**", "headers": [{ "key": "Cache-Control", "value": "no-cache" }, { "key": "X-Robots-Tag", "value": "noindex" }, { "key": "X-Frame-Options", "value": "DENY" }, { "key": "X-Content-Type-Options", "value": "nosniff" }] }
     ]
