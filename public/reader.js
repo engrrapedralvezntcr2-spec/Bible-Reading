@@ -51,8 +51,8 @@ const crossRefs=async(b,c,v)=>{sheet(`<h2>Related verses</h2><p class="dim">For 
 
 // Reading settings.
 const chips=(name,cur,o)=>`<div class="chips" role="group" aria-label="${name}">${o.map(([v,t])=>`<button data-set="${name}" data-v2="${v}" class="${String(cur)==String(v)?'on':''}" aria-pressed="${String(cur)==String(v)}">${t}</button>`).join('')}</div>`;
-const look=()=>sheet(`<h2>Reading settings</h2><h3>Translation</h3>${chips('lang',lang,Object.entries(TR).map(([k,v])=>[k,v[1]]))}<h3>Side by side with</h3>${chips('par',par==lang?'':par,[['','Off'],...Object.entries(TR).filter(([k])=>k!=lang).map(([k,v])=>[k,v[0]])])}<h3>Text size</h3>${chips('fs',fs,[[17,'Small'],[20,'Medium'],[24,'Large'],[30,'Very large']])}<h3>Page colour</h3>${chips('paper',paper,[['','Automatic'],['light','White'],['sepia','Sepia'],['dark','Dark']])}<div class="acts"><button class="main" data-un>Done</button></div>`);
-const setOne=(k,v)=>{if(k=='lang'){lang=v;ls.set('bty-lang',v)}else if(k=='par'){par=v;ls.set('bty-par',v)}else if(k=='fs'){fs=+v;ls.set('bty-fs',fs)}else if(k=='paper'){paper=v;ls.set('bty-paper',v);setPaper()}else if(k=='rate'){rate=+v;ls.set('bty-rate',rate);if(vo)playFrom(vo.i);return audio()}else if(k=='sleep'){sleepAt=+v?Date.now()+v*6e4:0;sleepMin=+v;return audio()}
+const look=()=>sheet(`<h2>Reading settings</h2><h3>Translation</h3>${chips('lang',lang,Object.entries(TR).map(([k,v])=>[k,v[1]]))}<h3>Side by side with</h3>${chips('par',par==lang?'':par,[['','Off'],...Object.entries(TR).filter(([k])=>k!=lang).map(([k,v])=>[k,v[0]])])}<h3>Text size</h3>${chips('fs',fs,[[17,'Small'],[20,'Medium'],[24,'Large'],[30,'Very large']])}<h3>Page colour</h3>${chips('paper',paper,[['','Automatic'],['light','White'],['sepia','Sepia'],['dark','Dark']])}<div class="acts"><button class="main" data-un>Done</button><button class="quiet" data-to="open">Themes and more</button></div>`);
+const setOne=(k,v)=>{if(k=='lang'){lang=v;ls.set('bty-lang',v)}else if(k=='par'){par=v;ls.set('bty-par',v)}else if(k=='fs'){fs=+v;ls.set('bty-fs',fs)}else if(k=='paper'){paper=v;ls.set('bty-paper',v);setPaper();applyTheme()}else if(k=='rate'){rate=+v;ls.set('bty-rate',rate);if(vo)playFrom(vo.i);return audio()}else if(k=='sleep'){sleepAt=+v?Date.now()+v*6e4:0;sleepMin=+v;return audio()}
  if(rd){hush();show()}look()};
 
 // Audio: the phone's own voice reads one verse at a time and follows along on the page.
@@ -78,15 +78,17 @@ $('pb').onclick=()=>vo&&playFrom(Math.max(0,vo.i-1));$('pf').onclick=()=>vo&&pla
 
 // Verse pictures, drawn on the phone.
 const SKY=[['Sunrise','#ffb3a0','#ffe39a','#3a1328'],['Night','#24153f','#6a4a95','#ffffff'],['Sea','#0b4f6c','#7fd1c7','#ffffff'],['Rose','#c42350','#ff9f93','#ffffff']];
+// The person's own theme comes first when they have chosen one
+const skies=()=>{if(th.k=='sunrise')return SKY;const{S}=vars(...parts(th));return[['My theme',S.m1,S.m2,S.mi],...SKY]};
 let pic=null;
-const drawPic=()=>{const cv=$('cv');if(!cv)return;const x=cv.getContext('2d'),S=1080,[,a,b,ink]=SKY[pic.s];cv.width=cv.height=S;let g=x.createLinearGradient(0,0,0,S);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,S,S);
+const drawPic=()=>{const cv=$('cv');if(!cv)return;const x=cv.getContext('2d'),S=1080,[,a,b,ink]=skies()[pic.s];cv.width=cv.height=S;let g=x.createLinearGradient(0,0,0,S);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,S,S);
  x.globalAlpha=.22;x.fillStyle='#fff';x.beginPath();x.arc(840,250,170,0,7);x.fill();x.globalAlpha=.2;x.fillStyle=pic.s==0?'#c42350':'#0d0620';
  for(const[h,d]of[[820,70],[910,-50]]){x.beginPath();x.moveTo(0,h);x.bezierCurveTo(300,h-120-d,520,h+90,S,h-60+d);x.lineTo(S,S);x.lineTo(0,S);x.fill()}x.globalAlpha=1;
  x.fillStyle=ink;x.textBaseline='top';let z=78,L;const words=('“'+pic.t+'”').split(' ');
  for(;z>24;z-=2){x.font=`700 ${z}px Alegreya, Georgia, serif`;L=[''];for(const w of words){const t=L[L.length-1]+(L[L.length-1]?' ':'')+w;if(x.measureText(t).width>S-200)L.push(w);else L[L.length-1]=t}if(L.length*z*1.25<620)break}
  const y=Math.max(120,(S-140-L.length*z*1.25)/2);L.forEach((l,i)=>x.fillText(l,100,y+i*z*1.25));x.font="700 40px 'Alegreya Sans', sans-serif";x.fillText(pic.r,100,S-130);
  $('cp').src=cv.toDataURL('image/png')};
-const art=async(t,r)=>{pic={t,r,s:0};sheet(`<h2>Verse picture</h2><canvas id="cv" hidden></canvas><img id="cp" alt="${esc(r)}"><div class="chips" id="sk">${SKY.map((s,i)=>`<button data-sky="${i}" class="${i?'':'on'}">${s[0]}</button>`).join('')}</div><div class="acts"><button class="main" data-pic>Share picture</button><button class="quiet" data-un>Close</button></div><p class="dim">You can also press and hold the picture to save it.</p>`);try{await document.fonts.load('700 78px Alegreya')}catch{}drawPic()};
+const art=async(t,r)=>{pic={t,r,s:0};sheet(`<h2>Verse picture</h2><canvas id="cv" hidden></canvas><img id="cp" alt="${esc(r)}"><div class="chips" id="sk">${skies().map((s,i)=>`<button data-sky="${i}" class="${i?'':'on'}">${s[0]}</button>`).join('')}</div><div class="acts"><button class="main" data-pic>Share picture</button><button class="quiet" data-un>Close</button></div><p class="dim">You can also press and hold the picture to save it.</p>`);try{await document.fonts.load('700 78px Alegreya')}catch{}drawPic()};
 const sharePic=()=>{if(window.BibleApp?.shareImage){BibleApp.shareImage($('cv').toDataURL('image/png').split(',')[1],pic.r);return}
  $('cv').toBlob(async b=>{const f=new File([b],'verse.png',{type:'image/png'});if(navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});return}catch(e){if(e.name=='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='verse.png';a.click();toast('If nothing was saved, press and hold the picture instead.')},'image/png')};
