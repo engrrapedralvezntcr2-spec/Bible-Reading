@@ -68,7 +68,7 @@ public class Main extends Activity {
     @JavascriptInterface public String old(){ return prefs.getString("old",""); }
     @JavascriptInterface public void clearOld(){ prefs.edit().remove("old").commit(); }
   }
-  static String mime(String n){ return n.endsWith(".html")?"text/html":n.endsWith(".js")?"text/javascript":n.endsWith(".css")?"text/css":n.endsWith(".png")?"image/png":"application/json"; }
+  static String mime(String n){ return n.endsWith(".html")?"text/html":n.endsWith(".js")?"text/javascript":n.endsWith(".css")?"text/css":n.endsWith(".png")?"image/png":n.endsWith(".webp")?"image/webp":"application/json"; }
   @Override public void onCreate(Bundle b){
     super.onCreate(b);
     prefs=prefs(this); up=updater(this); take(getIntent());
@@ -84,7 +84,7 @@ public class Main extends Activity {
         Uri u=r.getUrl(); if(!HOST.equals(u.getHost())||u.getPath()==null) return null;
         String n=u.getPath().length()<2?"index.html":u.getPath().substring(1);
         if(n.equals("version.json")) return null; // always asked from the website
-        try{ return new WebResourceResponse(mime(n),n.endsWith(".png")?null:"utf-8",up.open(n)); }catch(IOException e){ return null; }
+        try{ return new WebResourceResponse(mime(n),n.matches(".*\\.(png|webp)")?null:"utf-8",up.open(n)); }catch(IOException e){ return null; }
       }
       // Android 7 and newer call this. The SDK used to build is older, so it has no @Override.
       public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){

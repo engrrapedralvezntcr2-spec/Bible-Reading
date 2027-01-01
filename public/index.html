@@ -190,13 +190,14 @@ draw();
 </script><script src="account.js"></script>
 <script src="community.js"></script>
 <script src="native.js"></script>
-<script src="about.js"></script>
 <script src="scenes.js"></script>
+<script src="photos.js"></script>
+<script src="about.js"></script>
 <script src="theme.js"></script>
 <script>
 // Notices at the top of Today: a new version, the Android app, or how to install. Hidden on claude.ai.
 {
-const $=i=>document.getElementById(i),VER='2.6.0',B=window.BibleApp,num=v=>String(v).split('.').map(Number),newer=(a,b)=>{const x=num(a),y=num(b);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0}return false};
+const $=i=>document.getElementById(i),VER='2.7.0',B=window.BibleApp,num=v=>String(v).split('.').map(Number),newer=(a,b)=>{const x=num(a),y=num(b);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0}return false};
 const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1,droid=/Android/.test(ua),chat=/FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\//.test(ua);
 const site=/\.web\.app$|\.firebaseapp\.com$|^localhost$/.test(location.hostname)&&self==top,app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 const K='bty-installed',got=()=>{try{return localStorage.getItem(K)}catch{return null}},put=v=>{try{v?localStorage.setItem(K,1):localStorage.removeItem(K)}catch{}};
