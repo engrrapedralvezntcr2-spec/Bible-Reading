@@ -8,6 +8,8 @@ const shot=n=>{execSync(`adb exec-out screencap -p > ${n}.png && convert ${n}.pn
 const [d]=await _android.devices();d.setDefaultTimeout(60000);
 console.log('Android',sh('getprop ro.build.version.sdk').trim(),sh('dumpsys package com.google.android.webview | grep versionName',1).trim().split('\n')[0],sh('dumpsys package com.android.webview | grep versionName',1).trim().split('\n')[0]);
 sh(`pm grant ${P} android.permission.RECORD_AUDIO`);sh(`pm grant ${P} android.permission.POST_NOTIFICATIONS`,1);sh('logcat -c');
+if(+sh('getprop ro.build.version.sdk')<30){ // a phone whose browser was never updated
+ sh(`am start -n ${P}/.Main`);await zz(20000);sh('uiautomator dump /sdcard/u.xml');ok('old browser gets a clear message',/update your phone/i.test(sh('cat /sdcard/u.xml')));shot('0-old');ok('no crash',!sh('logcat -d -b crash').includes(P));console.log(bad?bad+' FAILED':'ALL PASSED');await d.close();process.exit(bad?1:0)}
 const view=async()=>{const w=await d.webView({pkg:P});const p=await w.page();await p.waitForFunction(()=>window.goTo&&document.getElementById('dt').textContent,null,{timeout:60000});return p};
 sh(`am start -n ${P}/.Main`);let p=await view();await zz(4000);
 ok('opens at its own address',p.url().startsWith('https://bible-year-7e8f1.web.app/'),p.url());

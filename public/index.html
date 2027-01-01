@@ -19,7 +19,10 @@ button,select,textarea{font:inherit;color:inherit}button{cursor:pointer;min-heig
 .main{background:var(--hot);color:var(--onhot);font-weight:700}.quiet{background:var(--tint);font-weight:700}
 main{max-width:1000px;margin:auto;padding:var(--st) 0 calc(92px + var(--sb))}.pad{padding:22px 18px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body><main>
+</style></head><body><script>
+// Very old phone browsers cannot run the app, so they get a plain message (written in old-style code on purpose)
+try{new Function('var a=null;a??=1;return a?.b')}catch(e){document.write('<div style="padding:32px 22px;font:18px/1.5 sans-serif;background:#fff;color:#2c1838;position:fixed;top:0;left:0;right:0;bottom:0;z-index:99"><h1 style="font-size:28px">Please update your phone\'s browser</h1><p>This app needs a newer version of two free Google apps. Open the Play Store, search for <b>Android System WebView</b> and tap Update. Do the same for <b>Chrome</b>. Then open this app again.</p></div>')}
+</script><main>
 
 <style>
 .day{display:flex;align-items:center;padding:10px 6px}.day div{flex:1;text-align:center}.day h1{font-size:32px}.day button{font-size:28px;width:52px;padding:0}.day p{color:var(--soft)}
