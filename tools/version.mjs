@@ -1,6 +1,6 @@
 // Writes public/version.json, which tells phones what is new. Run: node tools/version.mjs [Drive link of the APK]
 import fs from 'node:fs';import crypto from 'node:crypto';
-const P=new URL('../public/',import.meta.url),F=['index.html','plan.js','core.js','reader.js','notes.js','account.js','fb.js','study.css','fonts.css','icon.png','xref.js',...['en','tl','kj'].flatMap(l=>[0,1,2,3,4,5].map(i=>l+i+'.js'))];
+const P=new URL('../public/',import.meta.url),F=['index.html','plan.js','core.js','reader.js','notes.js','account.js','fb.js','community.js','qr.js','study.css','fonts.css','icon.png','xref.js',...['en','tl','kj'].flatMap(l=>[0,1,2,3,4,5].map(i=>l+i+'.js'))];
 const ver=/VER='([\d.]+)'/.exec(fs.readFileSync(new URL('index.html',P),'utf8'))[1];
 let old={};try{old=JSON.parse(fs.readFileSync(new URL('version.json',P)))}catch{}
 const m=fs.readFileSync(new URL('../android/AndroidManifest.xml',import.meta.url),'utf8');

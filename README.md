@@ -2,7 +2,7 @@
 
 A morning and evening reading plan, a full Bible reader (Berean Standard Bible, King James Version, Ang Biblia 1905) and sermon notes. The texts are free to share. Cross-references come from openbible.info (CC BY). Works offline.
 
-- `public/` is the website: `core.js` (shared helpers), `reader.js` (Bible tab), `notes.js` (notes). Progress, notes and highlights stay on each phone; "Copy code" on the Progress screen moves them.
+- `public/` is the website: `core.js` (shared helpers), `reader.js` (Bible tab), `notes.js` (notes), `account.js` (login and sync), `community.js` (groups). Progress, notes and highlights stay on each phone; "Copy code" on the Progress screen moves them.
 - `android/` is the source of the Android app, which wraps the files in `public/`.
 - To deploy: GitHub > Actions > **Deploy Bible app to Firebase** > **Run workflow**. It uses its own site, `bible-year-7e8f1.web.app`, and never touches the BOW website or its database.
 - The website shows **Get the Android app** on Android phones. The link is in `public/version.json`; change it with `node tools/version.mjs <Drive link>`.

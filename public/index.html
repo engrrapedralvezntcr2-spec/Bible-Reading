@@ -42,10 +42,11 @@ main{max-width:1000px;margin:auto;padding:var(--st) 0 calc(92px + var(--sb))}.pa
 </div>
 <div id="ann" hidden><b>Announcement</b><div id="ant"></div><button class="quiet" id="anx">Close</button></div>
 <div id="vd"></div>
-<div class="pad"><div class="wk" id="wk"></div><div class="stat" id="stat"></div></div>
+<div class="pad"><div class="wk" id="wk"></div><div class="stat" id="stat"></div><button class="quiet full" data-v="plan">See the full year plan</button></div>
 </section>
 
 <section id="v-bible" class="pad" hidden><h1>Bible</h1><form class="srch" id="bf"><input id="bq" type="search" aria-label="Go to a verse or search" placeholder="John 3:16, or a word" enterkeyhint="search"><button class="main">Go</button></form><div id="bl"></div><div id="bres" aria-live="polite"></div><div id="bks"></div></section>
+<section id="v-community" class="pad" hidden><h1>Groups</h1><div id="gls"></div></section>
 <section id="v-notes" class="pad" hidden><h1>Notes</h1><div class="new"><button class="main" data-new="s">Sermon notes</button><button class="quiet" data-new="j">Journal</button></div><div class="srch"><input id="nq" type="search" aria-label="Search notes" placeholder="Search all notes"></div><div class="chips" id="nfl"></div><div class="chips" id="ntg"></div><div id="nls"></div></section>
 <style>
 .top{padding-bottom:6px}.top h1{font-size:34px}.top p{color:var(--soft);margin-top:6px}
@@ -76,11 +77,12 @@ nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(
 #tx{flex:1;overflow-y:auto;padding:8px 20px 30px}#tx>div{max-width:640px;margin:auto;font-family:Alegreya,Georgia,serif;font-size:var(--fs,20px);line-height:1.6}#tx h3{font-size:1.6em;margin:1em 0 .5em}#tx p{margin-bottom:.35em}#tx sup{font:700 .62em 'Alegreya Sans',sans-serif;color:var(--hot);margin-right:.35em}#tx em{color:var(--soft);font-size:.85em}
 .rb{display:flex;gap:10px;padding:10px 16px calc(10px + var(--sb));border-top:1px solid var(--line);justify-content:center}.rb button{flex:1;max-width:320px}
 </style>
-<nav><button data-v="today">Today</button><button data-v="bible">Bible</button><button data-v="notes">Notes</button><button data-v="plan">Plan</button><button data-v="me">Progress</button></nav>
+<nav><button data-v="today">Today</button><button data-v="bible">Bible</button><button data-v="notes">Notes</button><button data-v="community">Groups<i id="gdot" hidden></i></button><button data-v="me">Progress</button></nav>
 <div id="rd" role="dialog" aria-modal="true" aria-labelledby="rh" hidden><div class="rt"><button id="rx" aria-label="Close">✕</button><h2 id="rh"></h2><button id="ls">Listen</button><button id="tr" aria-label="Reading settings"></button></div><div id="tx" tabindex="-1"><div id="tt"></div></div>
-<div id="vb" hidden><div><b id="vr"></b><button data-va="x" aria-label="Clear selection">✕</button></div><div class="co"><button data-hl="y" class="hl-y">Yellow</button><button data-hl="g" class="hl-g">Green</button><button data-hl="b" class="hl-b">Blue</button><button data-hl="p" class="hl-p">Pink</button><button data-hl="">None</button></div><div class="ac"><button data-va="note">Note</button><button data-va="copy">Copy</button><button data-va="share">Share</button><button data-va="art">Picture</button><button data-va="xr">Related</button></div></div>
+<div id="vb" hidden><div><b id="vr"></b><button data-va="x" aria-label="Clear selection">✕</button></div><div class="co"><button data-hl="y" class="hl-y">Yellow</button><button data-hl="g" class="hl-g">Green</button><button data-hl="b" class="hl-b">Blue</button><button data-hl="p" class="hl-p">Pink</button><button data-hl="">None</button></div><div class="ac"><button data-va="note">Note</button><button data-va="copy">Copy</button><button data-va="share">Share</button><button data-va="art">Picture</button><button data-va="xr">Related</button><button data-va="grp">Group</button></div></div>
 <div id="pl" hidden><div><b id="pw"></b><button id="pb" aria-label="Previous verse">‹</button><button id="pp">Pause</button><button id="pf" aria-label="Next verse">›</button><button id="po">Options</button><button id="px" aria-label="Stop">✕</button></div></div>
 <div class="rb"><button id="rk"></button><button id="rn" class="quiet"></button></div></div>
+<div id="gr" role="dialog" aria-modal="true" aria-labelledby="gh" hidden><div class="rt"><button id="gx" aria-label="Close">✕</button><h2 id="gh"></h2></div><div id="gx0"><div id="gb"></div></div></div>
 <div id="ed" role="dialog" aria-modal="true" aria-labelledby="eh" hidden><div class="rt"><button id="ex" aria-label="Close">✕</button><h2 id="eh"></h2><span id="es" class="dim" role="status"></span><button id="ee"></button></div><div id="ebx"><div id="eb"></div></div></div>
 <div id="sheet" role="dialog" aria-modal="true" hidden><div id="sin" tabindex="-1"></div></div><div id="toast" role="status" hidden></div>
 
@@ -132,12 +134,12 @@ const drawMe=()=>{
  const bk=(a,b)=>N.slice(a,b).map((x,i)=>{const T=PLAN.len[a+i].reduce((p,q)=>p+q,0),p=(got[a+i]||0)/T*100;return`<div class="${p>=100?'full':''}">${x}${p>=100?' ✓':''}<div class="bar"><i style="width:${p}%"></i></div></div>`}).join('');
  $('ot').innerHTML=bk(0,39);$("bnt").innerHTML=bk(39,66);
 };
-const draw=()=>{for(const v of['today','bible','notes','plan','me'])$('v-'+v).hidden=v!=view;document.querySelectorAll('nav button').forEach(b=>{b.classList.toggle('sel',b.dataset.v==view);b.setAttribute('aria-current',b.dataset.v==view?'page':'false')});({today:()=>{drawToday();votd()},bible:drawBible,notes:drawNotes,plan:drawPlan,me:()=>{drawMe();drawAcc()}})[view]();if(rd)foot()};
+const draw=()=>{for(const v of['today','bible','notes','community','plan','me'])$('v-'+v).hidden=v!=view;document.querySelectorAll('nav button').forEach(b=>{b.classList.toggle('sel',b.dataset.v==view);b.setAttribute('aria-current',b.dataset.v==view?'page':'false')});({today:()=>{drawToday();votd()},bible:drawBible,notes:drawNotes,community:()=>home(),plan:drawPlan,me:()=>{drawMe();drawAcc()}})[view]();if(rd)foot()};
 </script>
 <script src="reader.js"></script>
 <script src="notes.js"></script>
 <script>
-window.goBack=()=>{if(!$('sheet').hidden){unsheet();return true}if(ed){closeEd();return true}if(rd){closeRd();return true}if(view!='today'){view='today';draw();return true}return false};
+window.goBack=()=>{if(!$('sheet').hidden){unsheet();return true}if(ed){closeEd();return true}if(rd){closeRd();return true}if(GR.open){closeG();return true}if(view!='today'){view='today';draw();return true}return false};
 $('sheet').addEventListener('click',e=>{if(e.target==$('sheet'))unsheet()});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.dataset,y=cur.getFullYear();
  if(q.v){view=q.v;if(view=='today')cur=today;if(view=='plan'){Y=today.getFullYear();month=cur.getMonth()}draw();scrollTo(0,0)}
@@ -162,13 +164,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(q.note)openNote(q.note);
  else if(q.nf){nf=q.nf;drawNotes()}
  else if(q.nt){ntag=ntag==q.nt?'':q.nt;drawNotes()}
- else if(q.tag){if(ed)closeEd();view='notes';nf='all';ntag=q.tag.toLowerCase();draw()}
+ else if(q.tag){if(ed)closeEd();if(rd)closeRd();if(GR.open)closeG();view='notes';nf='all';ntag=q.tag.toLowerCase();draw()}
 });
 $('prev').onclick=()=>{cur=add(cur,-1);draw()};$('next').onclick=()=>{cur=add(cur,1);draw()};
 $('rx').onclick=closeRd;$('tr').onclick=look;
 $('rk').onclick=()=>{if(!rd.ks){step(-1);return}const y=rd.d.getFullYear();mark(y,rd.ks,!all(y,rd.ks))};
 $('rn').onclick=()=>{if(!rd.ks){step(1);return}const d=rd.t=='m'?rd.d:add(rd.d,1);cur=d;openPlan(d,rd.t=='m'?'e':'m')};
-addEventListener('keydown',e=>{if(e.key=='Escape'&&(rd||ed||!$('sheet').hidden))goBack()});
+addEventListener('keydown',e=>{if(e.key=='Escape'&&(rd||ed||GR.open||!$('sheet').hidden))goBack()});
 $('copy').onclick=async()=>{const y=today.getFullYear(),c=JSON.stringify({y,done:load(y),...ST});if(await copyText(c))$('cmsg').textContent='Copied, with your notes and highlights. Paste it into a message or file to keep it. Photos and audio are not included.';else{$('code').hidden=false;$('code').value=c;$('code').select();$('cmsg').textContent='Select the code above and copy it.'}};
 $('rest').onclick=()=>{const c=$('code');if(c.hidden||!c.value.trim()){c.hidden=false;c.focus();$('cmsg').textContent='Paste your code, then tap Restore again.';return}try{const o=JSON.parse(c.value);if(!(o.y>2000&&o.y<3000)||!o.done)throw 0;merge(o.y,o.done);mergeStudy(o);cloud?.(o.y);draw();c.value='';c.hidden=true;$('cmsg').textContent='Restored.'}catch{$('cmsg').textContent='That is not a complete code.'}};
 const roll=()=>{const n=day0(new Date());if(+n!=+today){if(+cur==+today)cur=n;today=n;draw()}};addEventListener('focus',roll);document.addEventListener('visibilitychange',roll);setInterval(roll,6e4);
@@ -182,10 +184,11 @@ draw();
  doc.onSnapshot(s=>{const r=s.exists&&s.data().done||{};if(merge(y,r))draw();if(s.metadata?.fromCache)return;live=true;const a=load(y);if(Object.keys(a).some(k=>a[k]!==r[k]))push()},e=>console.warn(e));
 })().catch(e=>console.warn(e));
 </script><script src="account.js"></script>
+<script src="community.js"></script>
 <script>
 // Notices at the top of Today: a new version, the Android app, or how to install. Hidden on claude.ai.
 {
-const $=i=>document.getElementById(i),VER='2.1.0',B=window.BibleApp,num=v=>String(v).split('.').map(Number),newer=(a,b)=>{const x=num(a),y=num(b);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0}return false};
+const $=i=>document.getElementById(i),VER='2.2.0',B=window.BibleApp,num=v=>String(v).split('.').map(Number),newer=(a,b)=>{const x=num(a),y=num(b);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0}return false};
 const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1,droid=/Android/.test(ua),chat=/FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\//.test(ua);
 const site=/\.web\.app$|\.firebaseapp\.com$|^localhost$/.test(location.hostname)&&self==top,app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 const K='bty-installed',got=()=>{try{return localStorage.getItem(K)}catch{return null}},put=v=>{try{v?localStorage.setItem(K,1):localStorage.removeItem(K)}catch{}};

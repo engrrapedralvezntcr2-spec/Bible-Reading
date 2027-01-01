@@ -1,10 +1,23 @@
 rules_version = '2';
-// Paste into Firebase console > Firestore > Rules. Every path not named here is closed.
+// Paste into Firebase console > Firestore > Rules, replacing everything. Every path not named here is closed.
 service cloud.firestore {
   match /databases/{db}/documents {
-    function mine(uid) { return request.auth != null && request.auth.uid == uid; }
-    function owner() { return request.auth != null && exists(/databases/$(db)/documents/owners/$(request.auth.uid)); }
+    function signedIn() { return request.auth != null; }
+    function mine(uid) { return signedIn() && request.auth.uid == uid; }
+    function owner() { return signedIn() && exists(/databases/$(db)/documents/owners/$(request.auth.uid)); }
+    function allowed() { return signedIn() && !exists(/databases/$(db)/documents/blocked/$(request.auth.uid)); }
     function sent() { return request.resource.data; }
+    function touched() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function text(t, max) { return t is string && t.size() >= 1 && t.size() <= max; }
+    function seat(g) { return /databases/$(db)/documents/groups/$(g)/members/$(request.auth.uid); }
+    function member(g) { return signedIn() && exists(seat(g)); }
+    function leads(g) { return member(g) && get(seat(g)).data.role in ['leader', 'admin']; }
+    function admin(g) { return member(g) && get(seat(g)).data.role == 'admin'; }
+    function maker(g) { return get(/databases/$(db)/documents/groups/$(g)).data.ownerId; }
+    // Posts, prayers and comments must carry the writer's own ID, group name and the server's time.
+    function signed(g) { return allowed() && member(g) && sent().by == request.auth.uid
+      && sent().name == get(seat(g)).data.name && sent().at == request.time; }
+    function canRemove(g) { return owner() || leads(g) || (member(g) && resource.data.by == request.auth.uid); }
 
     // App Owners are added by hand in the console, never from the app.
     match /owners/{uid} {
@@ -13,36 +26,117 @@ service cloud.firestore {
 
     // The profile holds a name and dates only. The Owner can count profiles.
     match /users/{uid} {
+      function profile() {
+        return sent().keys().hasOnly(['name', 'joined', 'seen'])
+          && text(sent().name, 60) && sent().seen == request.time;
+      }
       allow get: if mine(uid);
       allow list: if owner();
       allow create: if mine(uid) && profile() && sent().joined == request.time;
       allow update: if mine(uid) && profile() && sent().joined == resource.data.joined;
       allow delete: if mine(uid);
-      function profile() {
-        return sent().keys().hasOnly(['name', 'joined', 'seen'])
-          && sent().name is string && sent().name.size() >= 1 && sent().name.size() <= 60
-          && sent().seen == request.time;
-      }
 
       // Private study data: only the person it belongs to, not even the Owner.
       match /notes/{id} {
         allow read, delete: if mine(uid);
         allow create, update: if mine(uid) && id.size() <= 40 && sent().id == id && sent().s == request.time;
       }
-      match /study/hl {
-        allow read, write: if mine(uid);
-      }
-      match /progress/{year} {
-        allow read, write: if mine(uid) && year.matches('^20[0-9][0-9]$');
-      }
+      match /study/hl { allow read, write: if mine(uid); }
+      match /progress/{year} { allow read, write: if mine(uid) && year.matches('^20[0-9][0-9]$'); }
+      match /groups/{g} { allow read, write: if mine(uid); }
     }
 
     // One announcement from the Owner to everyone with an account.
     match /app/notice {
-      allow get: if request.auth != null;
-      allow create, update: if owner() && sent().keys().hasOnly(['t', 'at']) && sent().t is string
-        && sent().t.size() <= 500 && sent().at == request.time;
+      allow get: if signedIn();
+      allow create, update: if owner() && sent().keys().hasOnly(['t', 'at']) && text(sent().t, 500) && sent().at == request.time;
       allow delete: if owner();
+    }
+
+    // People the Owner has blocked can read, but cannot write in groups.
+    match /blocked/{uid} {
+      allow get: if mine(uid) || owner();
+      allow list, delete: if owner();
+      allow create, update: if owner() && uid != request.auth.uid && sent().keys().hasOnly(['name', 'at']);
+    }
+    match /reports/{id} {
+      allow read, delete: if owner();
+      allow create: if allowed() && sent().keys().hasOnly(['path', 'text', 'name', 'who', 'by', 'at'])
+        && sent().by == request.auth.uid && sent().at == request.time && text(sent().text, 4200)
+        && sent().path is string && sent().path.matches('^groups/[A-Za-z0-9]+/(posts|prayers)/[A-Za-z0-9/]+$')
+        && member(sent().path.split('/')[1]);
+    }
+
+    // An invite can be opened by anyone with an account who knows the code. Codes cannot be listed.
+    match /invites/{code} {
+      allow get: if signedIn();
+      allow create: if allowed() && code.size() >= 8 && leads(sent().gid)
+        && sent().keys().hasOnly(['gid', 'name', 'type', 'exp'])
+        && sent().exp > request.time && sent().exp < request.time + duration.value(8, 'd');
+      allow delete: if leads(resource.data.gid);
+    }
+
+    match /groups/{g} {
+      function good() {
+        return text(sent().name, 60) && sent().checkin is string && sent().checkin.matches('^(https://[^ ]{4,300})?$');
+      }
+      allow get: if member(g);
+      allow create: if allowed() && sent().ownerId == request.auth.uid && good()
+        && sent().type in ['family', 'disciple'] && sent().act == request.time
+        && sent().keys().hasOnly(['type', 'name', 'ownerId', 'checkin', 'act']);
+      allow update: if allowed() && (
+        (admin(g) && good() && touched().hasOnly(['name', 'checkin']))
+        || (member(g) && touched().hasOnly(['act']) && sent().act == request.time));
+      allow delete: if admin(g);
+
+      match /members/{uid} {
+        allow read: if member(g);
+        allow create: if allowed() && mine(uid) && text(sent().name, 60) && sent().joined == request.time
+          && sent().keys().hasOnly(['name', 'role', 'joined', 'inv'])
+          && ((sent().role == 'admin' && maker(g) == uid)
+            || (sent().role == 'member'
+              && get(/databases/$(db)/documents/invites/$(sent().inv)).data.gid == g
+              && get(/databases/$(db)/documents/invites/$(sent().inv)).data.exp > request.time));
+        allow update: if admin(g) && uid != maker(g) && touched().hasOnly(['role']) && sent().role in ['member', 'leader', 'admin'];
+        allow delete: if mine(uid) || (admin(g) && uid != maker(g));
+      }
+      // The live invite code, so leaders can show or replace it.
+      match /secret/invite { allow read, write: if leads(g); }
+      // Who has read on a day. Each person can change only their own mark.
+      match /days/{day} {
+        allow read: if member(g);
+        allow create: if allowed() && member(g) && day.matches('^20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]$')
+          && sent().keys().hasOnly(['r']) && sent().r.keys().hasOnly([request.auth.uid]);
+        allow update: if allowed() && member(g) && touched().hasOnly(['r'])
+          && sent().r.diff(resource.data.r).affectedKeys().hasOnly([request.auth.uid]);
+        allow delete: if admin(g);
+      }
+      match /prayers/{p} {
+        allow read: if member(g);
+        allow create: if signed(g) && text(sent().text, 1000) && sent().ans == false && sent().prayed.size() == 0
+          && sent().keys().hasOnly(['text', 'by', 'name', 'at', 'ans', 'prayed']);
+        allow update: if allowed() && member(g) && (
+          (touched().hasOnly(['prayed']) && sent().prayed.diff(resource.data.prayed).affectedKeys().hasOnly([request.auth.uid]))
+          || (touched().hasOnly(['ans']) && (resource.data.by == request.auth.uid || leads(g))));
+        allow delete: if canRemove(g);
+      }
+      match /posts/{p} {
+        allow read: if member(g);
+        allow create: if signed(g) && text(sent().text, 4000) && sent().kind in ['talk', 'sermon']
+          && sent().keys().hasOnly(['kind', 'text', 'by', 'name', 'at']);
+        allow delete: if canRemove(g);
+        match /replies/{r} {
+          allow read: if member(g);
+          allow create: if signed(g) && text(sent().text, 1000) && sent().keys().hasOnly(['text', 'by', 'name', 'at']);
+          allow delete: if canRemove(g);
+        }
+      }
+      // Children have a first name and learned verses only. Parents (leaders and admins) keep the list.
+      match /kids/{k} {
+        allow read: if member(g);
+        allow create, update: if allowed() && leads(g) && sent().keys().hasOnly(['name', 'done']) && text(sent().name, 30);
+        allow delete: if leads(g);
+      }
     }
   }
 }

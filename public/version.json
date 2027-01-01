@@ -1,19 +1,21 @@
 {
- "ver": "2.1.0",
+ "ver": "2.2.0",
  "apk": {
   "code": 3,
   "name": "2.0",
   "link": "https://drive.google.com/file/d/1so4wbLdd2E32Z6CXGzbffvley9ZpHC9i/view"
  },
  "files": {
-  "index.html": "508ac4d0b43aeeaee0559002708471d63b41836a795aed9484e2df460aebe4d4",
+  "index.html": "2a9efea2ca64576875060c519af9592fa9ca6926f56c15631526b51887bd0303",
   "plan.js": "f5a9f63950b36523a9d379ea3dc1f0f2930c15cd034087164dfcbff6258505f6",
   "core.js": "08d88a0ec9942408e5ecad8003f33188cffa6e3747e64f90f0ca3891aa7253fe",
-  "reader.js": "0f51908df3a56f2d038a82cd2a499146ee44b3088e717ee525a7760769f69684",
-  "notes.js": "ba20e45451a440927e104526d5ebd41f82aa422ce7151cad5b9d226ccc8534ba",
-  "account.js": "fb0e4780954c9d56e6b0463d41a34598de022edfb659fb867f93ac9036c9d4a0",
-  "fb.js": "11e5360c11a716d2fc48a2ce7b806b39f89fefc2af00f2e701d6a81776d4e922",
-  "study.css": "3527aa601d74566ec8ba78246a74ac20eeba9cc419cab50796feb78b8fe850d7",
+  "reader.js": "b7566c60755a3d755ca3381fc1417d8786693a60531775ba58e5d45e56041b38",
+  "notes.js": "4cc5a52e3706363add97caddcacd92cdd7e5801aebc7cc3e676bcdbd5989139d",
+  "account.js": "a3b0120f9aa76df03c828689adf8e0ade15b18d622c9352459d4c0944aba76f3",
+  "fb.js": "fe0c0d395a95b86be9cfd8708c852df0f3ef924df09e5dad1eee665bd409642e",
+  "community.js": "f3d4578c6810cd1c3669072d9d3204f383d123c9d6e850b7d59c4fee70a93345",
+  "qr.js": "705c1c19ce8efb2d511175a0c00a09aec0b4fce01b7f136a4e137fe465fc7e87",
+  "study.css": "bad2131ac7e7d5407373a58e261501517abd07e8ab571ef6177120187b3bdd60",
   "fonts.css": "b84e5cd2c3abb0011c27c2fa8e8d44dffa805a02adf11fc37aa42f93d082f51c",
   "icon.png": "8c5c1b13f2e5f2f305e49a47f618f008e5d18694ca7ccc40280233680403e246",
   "xref.js": "de614f0f88cf1b13762f4d00346a19744fdd26d7d36f15430bd3e9a5f1584545",

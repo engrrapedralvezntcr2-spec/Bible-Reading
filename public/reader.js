@@ -38,6 +38,7 @@ $('vb').addEventListener('click',async e=>{const b=e.target.closest('button');if
  else if(q.va=='share')shareText(quote());
  else if(q.va=='art')art(pickText(),pickRef()+' ('+TR[lang][0]+')');
  else if(q.va=='note'){const P=picks(),[x,c,a]=P[0],same=P.filter(v=>v[0]==x&&v[1]==c);const old=noted()[x+'.'+c+'.'+a];old?openNote(old):newNote('v',{b:x,c,a,z:same[same.length-1][2]})}
+ else if(q.va=='grp')toGroup(quote()+'\n\n');
  else if(q.va=='xr')crossRefs(...picks()[0])});
 
 const refSheet=async(b,c,a,z)=>{sheet(`<h2>${vref(b,c,a,z)}</h2><div id="rs">Opening…</div><div class="acts"><button class="main" data-go="${b}.${c}.${a||''}">Open in Bible</button><button class="quiet" data-un>Close</button></div>`);
