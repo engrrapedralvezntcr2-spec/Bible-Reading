@@ -1,15 +1,20 @@
 {
- "ver": "1.2.0",
+ "ver": "2.0.0",
  "apk": {
-  "code": 2,
-  "name": "1.2",
-  "link": "https://drive.google.com/file/d/1nN6FOOb2Y0G0uC9qiRRNkqAlAj6M3oU6/view"
+  "code": 3,
+  "name": "2.0",
+  "link": "https://drive.google.com/file/d/1so4wbLdd2E32Z6CXGzbffvley9ZpHC9i/view"
  },
  "files": {
-  "index.html": "fd6b185f6fab09b9f7f883718a7e5b41bc2adae5f3bd4aeb950fd0eb4ce1afd7",
+  "index.html": "0a380a8fa66c2af8dee07df75d0b01726860ef481ee1e1c6a7e3f5542726aa2e",
   "plan.js": "f5a9f63950b36523a9d379ea3dc1f0f2930c15cd034087164dfcbff6258505f6",
+  "core.js": "9f715ad8e21bcc9bed8c152347d81b0825c29757485608e69eafd878cfc7bc02",
+  "reader.js": "0f51908df3a56f2d038a82cd2a499146ee44b3088e717ee525a7760769f69684",
+  "notes.js": "ba20e45451a440927e104526d5ebd41f82aa422ce7151cad5b9d226ccc8534ba",
+  "study.css": "57f89ba101f15a4926a56f8d62e07de5ec26a5d8b19a14da4160baafb0005fcd",
   "fonts.css": "b84e5cd2c3abb0011c27c2fa8e8d44dffa805a02adf11fc37aa42f93d082f51c",
   "icon.png": "8c5c1b13f2e5f2f305e49a47f618f008e5d18694ca7ccc40280233680403e246",
+  "xref.js": "de614f0f88cf1b13762f4d00346a19744fdd26d7d36f15430bd3e9a5f1584545",
   "en0.js": "dbe5f1d934e6b78345c2e3757a59e0065a41e136d37ffc7397d0d2a1cd73f394",
   "en1.js": "2983c7e46fc7e53f0dd7182b5f63b53931a6e2735c970c3034052f3b631f9471",
   "en2.js": "0d19f3d3b8e6ec42a8388f8252ce9a3d3bbe7c5f4f55b889b54d04359adc0c51",
@@ -21,6 +26,12 @@
   "tl2.js": "1a0a6ac08cbc3005a0055969486d5266e41ad0d82918fc2260f33d553f04aa05",
   "tl3.js": "ec3ab6dcff9ae7f9af7b8409e4c83116d43cdcc1772798637de0fc48c6dda5e3",
   "tl4.js": "184ac72a10b6071b9d793b95f3fbddeedc0cc84358b2e6ae5acb880dd785253c",
-  "tl5.js": "e401c62f6edf7dd06f9b570375a05f44e4f90afe44abb05f2cf22b3e5c2ace90"
+  "tl5.js": "e401c62f6edf7dd06f9b570375a05f44e4f90afe44abb05f2cf22b3e5c2ace90",
+  "kj0.js": "26506bf1fc001b7a80d075646b0d75933017a1a43be0dc68c461259868fab2a9",
+  "kj1.js": "d300fbe9cd78ebd9fb3264d99989a58e3ca98450e3cbb1f4daec04c419b12c51",
+  "kj2.js": "8c83852c244d34c23f0a6cf7a60e192e64a861517792262d6eb0246ceb8af0b5",
+  "kj3.js": "ec0bc5aa6171d6961dd05ad80d3064db067948d6afff2e3a8616194602045d45",
+  "kj4.js": "720a846bd9082027094bded54bfe1ad1c57904c25bbed7bc0b65e2c59a8df2f2",
+  "kj5.js": "691456931364ac8d22098919ebfa0c9227f37079b4eefdf3faae7140fd84c4aa"
  }
 }

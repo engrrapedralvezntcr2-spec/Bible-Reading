@@ -1,8 +1,8 @@
 # Bible Through the Year
 
-Morning New Testament and evening Old Testament readings for the whole year, with the text in English (Berean Standard Bible) and Tagalog (Ang Biblia, 1905). Both texts are in the public domain. Works offline.
+A morning and evening reading plan, a full Bible reader (Berean Standard Bible, King James Version, Ang Biblia 1905) and sermon notes. The texts are free to share. Cross-references come from openbible.info (CC BY). Works offline.
 
-- `public/` is the website. Progress stays on each phone or computer; "Copy code" on the Progress screen moves it.
+- `public/` is the website: `core.js` (shared helpers), `reader.js` (Bible tab), `notes.js` (notes). Progress, notes and highlights stay on each phone; "Copy code" on the Progress screen moves them.
 - `android/` is the source of the Android app, which wraps the files in `public/`.
 - To deploy: GitHub > Actions > **Deploy Bible app to Firebase** > **Run workflow**. It uses its own site, `bible-year-7e8f1.web.app`, and never touches the BOW website or its database.
 - The website shows **Get the Android app** on Android phones. The link is in `public/version.json`; change it with `node tools/version.mjs <Drive link>`.
